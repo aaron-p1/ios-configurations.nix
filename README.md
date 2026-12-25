@@ -25,18 +25,19 @@ This project aims to make it way easier:
 1. Edit the configuration options
 2. Plug in the iOS device via USB (or enable [wireless deployment](#wireless-deployment) to skip this step)
 3. `nix run .#deploy-<device_name>` to deploy the configuration to your device.
-4. On unsupervised devices the iOS device needs to be unlocked when loading the profile
-   and the installation has to be confirmed on the device.
+4. The iOS device needs to be unlocked when loading the profile (at least when wireless)
+   and on unsupervised devices the installation has to be confirmed on the device.
 
-Supervised device deployment is not supported yet.
-It will probably be implemented when I get a new phone this year.
-(Still possible to use this project to generate the mobileconfig file
-and load it manually via a program that supports supervised connections)
+To deploy to a supervised device, supply the p12 file with the env var `IOS_DEPLOY_KEY`.
+Deploy script will ask for the password (or `P12_PASSWORD` can be set).
+The key can also be supplied by a program printing the unencrypted p12 key content to stdout
+by setting `IOS_DEPLOY_KEY_PROG` to a command to run during deployment.
 
 Specifying multiple profiles of the same type is not implemented yet.
 
-This project was tested on Linux and iOS 16 but should work on macOS and other iOS versions as well.
-Most profiles were not tested.
+This project was tested on Linux and iOS 16 and 27
+but might work on macOS and other iOS versions as well.
+Most profile options were not tested.
 
 ## Usage
 
