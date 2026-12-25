@@ -58,27 +58,33 @@ in
     };
   };
 
-  config.deploy.script = pkgs.writeShellScriptBin "deploy-ios-config" ''
-    set -euo pipefail
+  config.deploy.script =
+    (pkgs.writeShellScriptBin "deploy-ios-config" ''
+      set -euo pipefail
 
-    ${optionalString config.profiles.enable
-      # bash
-      ''
-        set +e
-        (
+      ${optionalString config.profiles.enable
+        # bash
+        ''
+          set +e
+          (
+            set -e
+            echo "Deploying profiles..."
+            ${config.deploy.profileDeployCmd}
+            echo -e "\n\e[32mSuccessfully deployed profile\e[0m"
+          )
+          rc=$?
           set -e
-          echo "Deploying profiles..."
-          ${config.deploy.profileDeployCmd}
-          echo -e "\n\e[32mSuccessfully deployed profile\e[0m"
-        )
-        rc=$?
-        set -e
 
-        if [ $rc -ne 0 ]; then
-          echo -e "\n\e[31mFailed to deploy profile (exit code $rc)\e[0m"
-          exit $rc
-        fi
-      ''
-    }
-  '';
+          if [ $rc -ne 0 ]; then
+            echo -e "\n\e[31mFailed to deploy profile (exit code $rc)\e[0m"
+            exit $rc
+          fi
+        ''
+      }
+    '').overrideAttrs
+      (old: {
+        passthru = (old.passthru or { }) // {
+          inherit config;
+        };
+      });
 }
